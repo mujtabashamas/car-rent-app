@@ -15,12 +15,18 @@ export default function Header() {
               <Car className="w-6 h-6 text-luxury-gold group-hover:text-luxury-charcoal transition-colors duration-300" />
             </div>
             <span className="text-2xl font-display font-bold text-luxury-charcoal">
-              Rent<span className="text-luxury-gold">Car</span>
+              Acme <span className="text-luxury-gold">Concierge</span>
             </span>
           </Link>
 
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center gap-8">
+            <Link 
+              href="/" 
+              className="text-gray-700 hover:text-luxury-gold font-medium transition-colors"
+            >
+              Home
+            </Link>
             <Link 
               href="/listings" 
               className="text-gray-700 hover:text-luxury-gold font-medium transition-colors"
@@ -44,10 +50,10 @@ export default function Header() {
           {/* Desktop CTA */}
           <div className="hidden lg:flex items-center gap-4">
             <Link 
-              href="/list-your-car" 
+              href="/#booking" 
               className="btn-gold"
             >
-              Start Earning
+              Book Now
             </Link>
           </div>
 
@@ -65,11 +71,25 @@ export default function Header() {
           <div className="lg:hidden py-4 border-t border-gray-100">
             <nav className="flex flex-col gap-4">
               <Link 
+                href="/" 
+                className="text-gray-700 hover:text-luxury-gold font-medium py-2"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Home
+              </Link>
+              <Link 
                 href="/listings" 
                 className="text-gray-700 hover:text-luxury-gold font-medium py-2"
                 onClick={() => setIsMenuOpen(false)}
               >
                 Browse Cars
+              </Link>
+              <Link 
+                href="/how-it-works" 
+                className="text-gray-700 hover:text-luxury-gold font-medium py-2"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                How It Works
               </Link>
               <Link 
                 href="/list-your-car" 
@@ -79,11 +99,11 @@ export default function Header() {
                 List Your Car
               </Link>
               <Link 
-                href="/list-your-car" 
+                href="/#booking" 
                 className="btn-gold text-center mt-2"
                 onClick={() => setIsMenuOpen(false)}
               >
-                Start Earning
+                Book Now
               </Link>
             </nav>
           </div>

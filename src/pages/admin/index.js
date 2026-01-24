@@ -24,8 +24,8 @@ export default function AdminDashboard() {
     try {
       const token = localStorage.getItem('adminToken');
       
-      // Fetch bookings data
-      const res = await fetch('/api/bookings', {
+      // Fetch bookings data with pagination to get all bookings for analytics
+      const res = await fetch('/api/bookings?limit=1000', {
         headers: token ? { Authorization: `Bearer ${token}` } : {}
       });
       
@@ -36,7 +36,7 @@ export default function AdminDashboard() {
         // Calculate analytics from bookings
         const analytics = {
           overview: {
-            totalBookings: bookings.length,
+            totalBookings: data.pagination?.total || bookings.length,
             pendingBookings: bookings.filter(b => b.status === 'pending').length,
             confirmedBookings: bookings.filter(b => b.status === 'confirmed').length,
             completedBookings: bookings.filter(b => b.status === 'completed').length,
@@ -49,6 +49,8 @@ export default function AdminDashboard() {
         };
         
         setAnalytics(analytics);
+      } else {
+        console.error('Failed to fetch bookings:', res.statusText);
       }
     } catch (error) {
       console.error('Failed to fetch bookings:', error);
@@ -81,14 +83,14 @@ export default function AdminDashboard() {
       value: overview.totalBookings || 0,
       icon: Car,
       color: 'bg-luxury-gold',
-      link: '/admin'
+      link: '/admin/bookings'
     },
     {
       title: 'Pending Bookings',
       value: overview.pendingBookings || 0,
       icon: Clock,
       color: 'bg-yellow-500',
-      link: '/admin',
+      link: '/admin/bookings?status=pending',
       urgent: true
     },
     {
@@ -96,14 +98,14 @@ export default function AdminDashboard() {
       value: overview.confirmedBookings || 0,
       icon: CheckCircle,
       color: 'bg-green-500',
-      link: '/admin'
+      link: '/admin/bookings?status=confirmed'
     },
     {
       title: 'Completed Bookings',
       value: overview.completedBookings || 0,
       icon: Star,
       color: 'bg-luxury-gold',
-      link: '/admin'
+      link: '/admin/bookings?status=completed'
     }
   ];
 
@@ -178,7 +180,7 @@ export default function AdminDashboard() {
       <div className="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-200">
         <div className="p-6 border-b border-gray-200 flex items-center justify-between">
           <h3 className="text-lg font-semibold text-luxury-charcoal">Recent Bookings</h3>
-          <Link href="/admin" className="text-sm text-luxury-gold hover:text-luxury-charcoal flex items-center gap-1">
+          <Link href="/admin/bookings" className="text-sm text-luxury-gold hover:text-luxury-charcoal flex items-center gap-1">
             View All
             <ArrowRight className="w-4 h-4" />
           </Link>

@@ -93,33 +93,84 @@ async function createBooking(req, res) {
     });
   } catch (error) {
     console.error('Booking creation error:', error);
-    return res.status(500).json({ error: 'Failed to create booking', details: error.message });
+    return res.status(500).json({ 
+      error: 'Failed to create booking', 
+      message: error.message || 'An error occurred while creating the booking'
+    });
   }
 }
 
 async function getBookings(req, res) {
   try {
-    const { email, status, limit = 50 } = req.query;
+    const { email, status, limit = 20, page = 1, search } = req.query;
+    
+    // Check if admin (for admin access)
+    const token = req.headers.authorization?.replace('Bearer ', '');
+    let isAdmin = false;
+    
+    if (token) {
+      try {
+        const jwt = require('jsonwebtoken');
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'REDACTED');
+        isAdmin = decoded.role === 'admin';
+      } catch (err) {
+        // Invalid token, continue as public user
+      }
+    }
 
     const query = {};
     
-    if (email) {
+    if (email && !isAdmin) {
+      // Public users can only see their own bookings
       query.customerEmail = email;
     }
     
     if (status) {
       query.status = status;
     }
+    
+    // Search functionality (admin only)
+    if (search && isAdmin) {
+      const searchConditions = [
+        { customerName: { $regex: search, $options: 'i' } },
+        { customerEmail: { $regex: search, $options: 'i' } },
+        { paymentReference: { $regex: search, $options: 'i' } }
+      ];
+      
+      // If status is already set, combine with $and
+      if (status) {
+        query.$and = [
+          { status },
+          { $or: searchConditions }
+        ];
+        delete query.status; // Remove status from top level since it's in $and
+      } else {
+        query.$or = searchConditions;
+      }
+    }
+
+    const pageNum = parseInt(page);
+    const limitNum = parseInt(limit);
+    const skip = (pageNum - 1) * limitNum;
 
     const bookings = await Booking.find(query)
       .sort({ createdAt: -1 })
-      .limit(parseInt(limit))
-      .select('-adminNotes'); // Exclude admin notes from public API
+      .skip(skip)
+      .limit(limitNum)
+      .select(isAdmin ? '' : '-adminNotes'); // Include admin notes for admin
+
+    const total = await Booking.countDocuments(query);
+    const pages = Math.ceil(total / limitNum);
 
     return res.status(200).json({
       success: true,
       bookings,
-      count: bookings.length
+      pagination: {
+        page: pageNum,
+        pages,
+        total,
+        limit: limitNum
+      }
     });
   } catch (error) {
     console.error('Get bookings error:', error);

@@ -92,13 +92,44 @@ export default function BookingWidget() {
   };
 
   const handleBookNow = () => {
+    // Validate required fields
+    if (!pickupLocation || !pickupLocation.trim()) {
+      alert('Please enter a pickup location');
+      return;
+    }
+    
+    if (!dropoffLocation || !dropoffLocation.trim()) {
+      alert('Please enter a dropoff location');
+      return;
+    }
+    
+    if (!pickupDate) {
+      alert('Please select a pickup date');
+      return;
+    }
+    
+    if (!pickupTime) {
+      alert('Please select a pickup time');
+      return;
+    }
+    
+    // Check if date is in the past
+    const selectedDate = new Date(pickupDate);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      if (selectedDate < today) {
+        alert('Please select a future date');
+        return;
+      }
+    
     // Navigate to quote/invoice page
     const bookingData = {
       serviceType,
       vehicleType,
       chauffeurType,
-      pickupLocation,
-      dropoffLocation,
+      pickupLocation: pickupLocation.trim(),
+      dropoffLocation: dropoffLocation.trim(),
       pickupDate,
       pickupTime,
       duration,

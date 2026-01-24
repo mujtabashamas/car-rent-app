@@ -20,8 +20,11 @@ export default function QuotePage() {
   const router = useRouter();
   const [bookingData, setBookingData] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [copiedField, setCopiedField] = useState('');
   const [upsellApplied, setUpsellApplied] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [formErrors, setFormErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
   const [customerInfo, setCustomerInfo] = useState({
     name: '',
     email: '',
@@ -39,10 +42,17 @@ export default function QuotePage() {
     }
   }, [router]);
 
-  const copyToClipboard = (text) => {
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const copyToClipboard = (text, field) => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(true);
+      setCopiedField(field);
+      setTimeout(() => {
+        setCopied(false);
+        setCopiedField('');
+      }, 2000);
+    }).catch(() => {
+      alert('Failed to copy to clipboard');
+    });
   };
 
   const getServiceTypeLabel = (type) => {
@@ -109,9 +119,29 @@ export default function QuotePage() {
     sessionStorage.setItem('bookingData', JSON.stringify(newBookingData));
   };
 
+  const validateForm = () => {
+    const errors = {};
+    
+    if (!customerInfo.name || customerInfo.name.trim().length < 2) {
+      errors.name = 'Please enter your full name (minimum 2 characters)';
+    }
+    
+    if (!customerInfo.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerInfo.email)) {
+      errors.email = 'Please enter a valid email address';
+    }
+    
+    if (!customerInfo.phone || customerInfo.phone.trim().length < 10) {
+      errors.phone = 'Please enter a valid phone number';
+    }
+    
+    setFormErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
   const handleSubmitBooking = async () => {
-    if (!customerInfo.name || !customerInfo.email || !customerInfo.phone) {
-      alert('Please fill in all customer information');
+    setSubmitError('');
+    
+    if (!validateForm()) {
       return;
     }
 
@@ -119,9 +149,9 @@ export default function QuotePage() {
     try {
       const bookingPayload = {
         ...bookingData,
-        customerName: customerInfo.name,
-        customerEmail: customerInfo.email,
-        customerPhone: customerInfo.phone,
+        customerName: customerInfo.name.trim(),
+        customerEmail: customerInfo.email.trim().toLowerCase(),
+        customerPhone: customerInfo.phone.trim(),
         basePrice: bookingData.totalPrice,
         extraMileage: bookingData.distance > (bookingData.duration || 1) * 200 
           ? bookingData.distance - ((bookingData.duration || 1) * 200)
@@ -141,7 +171,8 @@ export default function QuotePage() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to create booking');
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || errorData.message || 'Failed to create booking. Please try again.');
       }
 
       const result = await response.json();
@@ -155,10 +186,12 @@ export default function QuotePage() {
       sessionStorage.setItem('bookingData', JSON.stringify(updatedBookingData));
       setBookingData(updatedBookingData);
       
-      alert('Booking submitted successfully! Please proceed with payment.');
+      // Scroll to top to show success
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
       console.error('Booking submission error:', error);
-      alert('Failed to submit booking. Please try again.');
+      setSubmitError(error.message || 'Failed to submit booking. Please try again.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
       setSubmitting(false);
     }
@@ -450,11 +483,11 @@ export default function QuotePage() {
                     {paymentDetails.accountNumber}
                   </div>
                   <button
-                    onClick={() => copyToClipboard(paymentDetails.accountNumber)}
+                    onClick={() => copyToClipboard(paymentDetails.accountNumber, 'account')}
                     className="px-4 py-4 bg-luxury-gold hover:bg-luxury-gold/90 text-luxury-charcoal rounded-lg font-semibold transition-colors flex items-center gap-2"
                   >
                     <Copy className="w-5 h-5" />
-                    {copied ? 'Copied!' : 'Copy'}
+                    {copied && copiedField === 'account' ? 'Copied!' : 'Copy'}
                   </button>
                 </div>
               </div>
@@ -468,11 +501,11 @@ export default function QuotePage() {
                     ACME-{new Date().getTime().toString().slice(-6)}
                   </div>
                   <button
-                    onClick={() => copyToClipboard(`ACME-${new Date().getTime().toString().slice(-6)}`)}
+                    onClick={() => copyToClipboard(`ACME-${new Date().getTime().toString().slice(-6)}`, 'reference')}
                     className="px-4 py-4 bg-luxury-gold hover:bg-luxury-gold/90 text-luxury-charcoal rounded-lg font-semibold transition-colors flex items-center gap-2"
                   >
                     <Copy className="w-5 h-5" />
-                    {copied ? 'Copied!' : 'Copy'}
+                    {copied && copiedField === 'reference' ? 'Copied!' : 'Copy'}
                   </button>
                 </div>
               </div>
@@ -482,6 +515,15 @@ export default function QuotePage() {
           {/* Customer Information */}
           <div className="bg-white rounded-2xl shadow-lg p-6 md:p-8 mb-6">
             <h2 className="text-xl font-semibold text-luxury-charcoal mb-6">Your Information</h2>
+            
+            {/* Error Message */}
+            {submitError && (
+              <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3 text-red-700">
+                <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                <span>{submitError}</span>
+              </div>
+            )}
+            
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">
@@ -491,11 +533,19 @@ export default function QuotePage() {
                 <input
                   type="text"
                   value={customerInfo.name}
-                  onChange={(e) => setCustomerInfo({ ...customerInfo, name: e.target.value })}
+                  onChange={(e) => {
+                    setCustomerInfo({ ...customerInfo, name: e.target.value });
+                    if (formErrors.name) setFormErrors({ ...formErrors, name: '' });
+                  }}
                   placeholder="John Smith"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-luxury-gold focus:border-luxury-gold outline-none"
+                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-luxury-gold outline-none ${
+                    formErrors.name ? 'border-red-300 focus:border-red-500' : 'border-gray-300 focus:border-luxury-gold'
+                  }`}
                   required
                 />
+                {formErrors.name && (
+                  <p className="mt-1 text-sm text-red-600">{formErrors.name}</p>
+                )}
               </div>
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">
@@ -505,11 +555,19 @@ export default function QuotePage() {
                 <input
                   type="email"
                   value={customerInfo.email}
-                  onChange={(e) => setCustomerInfo({ ...customerInfo, email: e.target.value })}
+                  onChange={(e) => {
+                    setCustomerInfo({ ...customerInfo, email: e.target.value });
+                    if (formErrors.email) setFormErrors({ ...formErrors, email: '' });
+                  }}
                   placeholder="john@example.com"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-luxury-gold focus:border-luxury-gold outline-none"
+                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-luxury-gold outline-none ${
+                    formErrors.email ? 'border-red-300 focus:border-red-500' : 'border-gray-300 focus:border-luxury-gold'
+                  }`}
                   required
                 />
+                {formErrors.email && (
+                  <p className="mt-1 text-sm text-red-600">{formErrors.email}</p>
+                )}
               </div>
               <div className="md:col-span-2">
                 <label className="block text-sm font-semibold text-gray-700 mb-2">
@@ -519,16 +577,24 @@ export default function QuotePage() {
                 <input
                   type="tel"
                   value={customerInfo.phone}
-                  onChange={(e) => setCustomerInfo({ ...customerInfo, phone: e.target.value })}
+                  onChange={(e) => {
+                    setCustomerInfo({ ...customerInfo, phone: e.target.value });
+                    if (formErrors.phone) setFormErrors({ ...formErrors, phone: '' });
+                  }}
                   placeholder="+27 12 345 6789"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-luxury-gold focus:border-luxury-gold outline-none"
+                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-luxury-gold outline-none ${
+                    formErrors.phone ? 'border-red-300 focus:border-red-500' : 'border-gray-300 focus:border-luxury-gold'
+                  }`}
                   required
                 />
+                {formErrors.phone && (
+                  <p className="mt-1 text-sm text-red-600">{formErrors.phone}</p>
+                )}
               </div>
             </div>
             <button
               onClick={handleSubmitBooking}
-              disabled={submitting || !customerInfo.name || !customerInfo.email || !customerInfo.phone}
+              disabled={submitting}
               className="w-full btn-gold flex items-center justify-center gap-2 py-4 text-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {submitting ? (

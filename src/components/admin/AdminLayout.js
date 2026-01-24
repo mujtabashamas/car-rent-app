@@ -4,11 +4,6 @@ import Link from 'next/link';
 import { 
   Car, 
   LayoutDashboard, 
-  ListPlus, 
-  ClipboardCheck, 
-  Star,
-  CheckCircle,
-  MessageSquare,
   LogOut,
   Menu,
   X
@@ -16,7 +11,7 @@ import {
 
 const NAV_ITEMS = [
   { href: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
-  { href: '/testing', icon: ClipboardCheck, label: 'Testing & Credentials' },
+  { href: '/admin/bookings', icon: Car, label: 'Bookings' },
 ];
 
 export default function AdminLayout({ children }) {
