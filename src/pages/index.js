@@ -332,8 +332,8 @@ export default function Home() {
             <div className="relative">
               <div className="aspect-video rounded-2xl overflow-hidden shadow-2xl">
                 <img 
-                  src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800"
-                  alt="Luxury chauffeur service"
+                  src="https://images.unsplash.com/photo-1563720360172-67b8f3dce741?w=800"
+                  alt="Luxury executive car - Mercedes-Benz"
                   className="w-full h-full object-cover"
                 />
               </div>
