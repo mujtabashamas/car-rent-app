@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
-import { Menu, X, Car, User } from 'lucide-react';
+import { Menu, X, Car } from 'lucide-react';
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -8,59 +8,46 @@ export default function Header() {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 glass-effect border-b border-gray-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 md:h-20">
+        <div className="flex items-center justify-between h-20">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 md:gap-3 group">
-            <div className="w-10 h-10 md:w-12 md:h-12 bg-luxury-charcoal rounded-lg md:rounded-xl flex items-center justify-center group-hover:bg-luxury-gold transition-colors duration-300">
-              <Car className="w-5 h-5 md:w-6 md:h-6 text-luxury-gold group-hover:text-luxury-charcoal transition-colors duration-300" />
+          <Link href="/" className="flex items-center gap-3 group">
+            <div className="w-12 h-12 bg-luxury-charcoal rounded-xl flex items-center justify-center group-hover:bg-luxury-gold transition-colors duration-300">
+              <Car className="w-6 h-6 text-luxury-gold group-hover:text-luxury-charcoal transition-colors duration-300" />
             </div>
-            <span className="text-xl md:text-2xl font-display font-bold text-luxury-charcoal">
-              Acme <span className="text-luxury-gold">Concierge</span>
+            <span className="text-2xl font-display font-bold text-luxury-charcoal">
+              Rent<span className="text-luxury-gold">Car</span>
             </span>
           </Link>
 
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center gap-8">
             <Link 
-              href="/" 
+              href="/listings" 
               className="text-gray-700 hover:text-luxury-gold font-medium transition-colors"
             >
-              Home
-            </Link>
-            <Link 
-              href="/" 
-              className="text-gray-700 hover:text-luxury-gold font-medium transition-colors"
-            >
-              Book Transfer
+              Browse Cars
             </Link>
             <Link 
               href="/how-it-works" 
               className="text-gray-700 hover:text-luxury-gold font-medium transition-colors"
             >
-              Our Services
+              How It Works
             </Link>
             <Link 
-              href="/fleet" 
+              href="/list-your-car" 
               className="text-gray-700 hover:text-luxury-gold font-medium transition-colors"
             >
-              Our Fleet
+              List Your Car
             </Link>
           </nav>
 
           {/* Desktop CTA */}
           <div className="hidden lg:flex items-center gap-4">
             <Link 
-              href="/admin/login" 
-              className="flex items-center gap-2 text-gray-700 hover:text-luxury-gold font-medium transition-colors"
-            >
-              <User className="w-5 h-5" />
-              Admin
-            </Link>
-            <Link 
-              href="/" 
+              href="/list-your-car" 
               className="btn-gold"
             >
-              Book Now
+              Start Earning
             </Link>
           </div>
 
@@ -78,46 +65,25 @@ export default function Header() {
           <div className="lg:hidden py-4 border-t border-gray-100">
             <nav className="flex flex-col gap-4">
               <Link 
-                href="/" 
+                href="/listings" 
                 className="text-gray-700 hover:text-luxury-gold font-medium py-2"
                 onClick={() => setIsMenuOpen(false)}
               >
-                Home
+                Browse Cars
               </Link>
               <Link 
-                href="/" 
+                href="/list-your-car" 
                 className="text-gray-700 hover:text-luxury-gold font-medium py-2"
                 onClick={() => setIsMenuOpen(false)}
               >
-                Book Transfer
+                List Your Car
               </Link>
               <Link 
-                href="/how-it-works" 
-                className="text-gray-700 hover:text-luxury-gold font-medium py-2"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Our Services
-              </Link>
-              <Link 
-                href="/fleet" 
-                className="text-gray-700 hover:text-luxury-gold font-medium py-2"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Our Fleet
-              </Link>
-              <Link 
-                href="/admin/login" 
-                className="text-gray-700 hover:text-luxury-gold font-medium py-2"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Admin Login
-              </Link>
-              <Link 
-                href="/" 
+                href="/list-your-car" 
                 className="btn-gold text-center mt-2"
                 onClick={() => setIsMenuOpen(false)}
               >
-                Book Now
+                Start Earning
               </Link>
             </nav>
           </div>

@@ -6,7 +6,8 @@ import {
   LayoutDashboard, 
   ListPlus, 
   ClipboardCheck, 
-  Star, 
+  Star,
+  CheckCircle,
   MessageSquare,
   LogOut,
   Menu,
@@ -15,10 +16,7 @@ import {
 
 const NAV_ITEMS = [
   { href: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
-  { href: '/admin/listings', icon: ListPlus, label: 'Listings' },
-  { href: '/admin/pending', icon: ClipboardCheck, label: 'Pending Approval' },
-  { href: '/admin/inquiries', icon: MessageSquare, label: 'Inquiries' },
-  { href: '/admin/reviews', icon: Star, label: 'Reviews' },
+  { href: '/testing', icon: ClipboardCheck, label: 'Testing & Credentials' },
 ];
 
 export default function AdminLayout({ children }) {
@@ -84,7 +82,7 @@ export default function AdminLayout({ children }) {
             </div>
             <div>
               <span className="text-xl font-display font-bold text-white">
-                Rent<span className="text-luxury-gold">Car</span>
+                Acme <span className="text-luxury-gold">Concierge</span>
               </span>
               <p className="text-xs text-white/50">Admin Panel</p>
             </div>
@@ -147,7 +145,7 @@ export default function AdminLayout({ children }) {
                     <Car className="w-5 h-5 text-luxury-charcoal" />
                   </div>
                   <span className="text-xl font-display font-bold text-white">
-                    Rent<span className="text-luxury-gold">Car</span>
+                    Acme <span className="text-luxury-gold">Concierge</span>
                   </span>
                 </div>
                 <button onClick={() => setSidebarOpen(false)} className="text-white">

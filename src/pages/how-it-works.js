@@ -1,49 +1,55 @@
 import Layout from '@/components/layout/Layout';
-import { Search, MessageSquare, Car, CheckCircle, Shield, Clock, CreditCard } from 'lucide-react';
+import { MapPin, CreditCard, Car, CheckCircle, Shield, Clock, Phone } from 'lucide-react';
 import Link from 'next/link';
 
 export default function HowItWorks() {
   const steps = [
     {
-      icon: Search,
-      step: '01',
-      title: 'Search & Select',
-      description: 'Browse our collection of verified luxury vehicles. Use filters to find the perfect car for your needs - location, dates, price range, and more.'
-    },
-    {
-      icon: MessageSquare,
-      step: '02',
-      title: 'Submit Inquiry',
-      description: 'Send an inquiry to the car owner with your rental dates and any questions. The owner will review and respond within 24 hours.'
-    },
-    {
       icon: Car,
+      step: '01',
+      title: 'Select Your Service',
+      description: 'Choose from Airport Transfer, Chauffeur by the Day, or Self-Drive V-Class. Enter your pickup location, destination, date, and time to get instant pricing.'
+    },
+    {
+      icon: MapPin,
+      step: '02',
+      title: 'Enter Details & Confirm',
+      description: 'Provide your contact information and review your booking details. Our system calculates the exact price based on distance and service type.'
+    },
+    {
+      icon: CreditCard,
       step: '03',
-      title: 'Drive & Enjoy',
-      description: 'Once approved, pick up your vehicle and enjoy the luxury driving experience. Return it on time and in the same condition.'
+      title: 'Complete Payment',
+      description: 'Pay securely via EFT to our Example Bank account. Once payment is confirmed, you\'ll receive your booking confirmation with driver details.'
+    },
+    {
+      icon: CheckCircle,
+      step: '04',
+      title: 'Enjoy Your Ride',
+      description: 'Your professional chauffeur will arrive on time at your pickup location. Relax and enjoy a premium, stress-free journey to your destination.'
     }
   ];
 
   const features = [
     {
       icon: Shield,
-      title: 'Fully Insured',
-      description: 'Comprehensive insurance coverage on every rental for peace of mind.'
+      title: 'Professional & Discreet',
+      description: 'Executive-class service with complete privacy and discretion for corporate clients.'
     },
     {
       icon: Clock,
-      title: 'Flexible Booking',
-      description: 'Book instantly or request approval. Free cancellation up to 24 hours before pickup.'
+      title: 'Punctual & Reliable',
+      description: 'Whether it\'s an early-morning departure or late-night arrival, your chauffeur is ready.'
     },
     {
       icon: CreditCard,
       title: 'Secure Payments',
-      description: 'Safe and secure payment processing with multiple payment options available.'
+      description: 'Safe and secure EFT payment processing. We only assist once payment is received.'
     },
     {
       icon: CheckCircle,
-      title: 'Verified Owners',
-      description: 'All car owners are verified with identity and vehicle documentation.'
+      title: 'Nationwide Coverage',
+      description: 'Connecting all major Gauteng airports to destinations across South Africa.'
     }
   ];
 
@@ -57,7 +63,7 @@ export default function HowItWorks() {
             How It Works
           </h1>
           <p className="text-lg sm:text-xl text-white/80 max-w-2xl mx-auto">
-            Rent a luxury car in three simple steps. It's that easy.
+            Booking premium airport transfers and chauffeur services is simple with Acme Concierge.
           </p>
         </div>
       </section>
@@ -95,7 +101,7 @@ export default function HowItWorks() {
               Why Choose Us?
             </h2>
             <p className="text-sm sm:text-base text-gray-600 max-w-2xl mx-auto px-4">
-              We make luxury car rental simple, safe, and accessible for everyone
+              We make executive travel simple, safe, and seamless
             </p>
           </div>
 
@@ -125,21 +131,22 @@ export default function HowItWorks() {
             Ready to Get Started?
           </h2>
           <p className="text-base sm:text-lg text-luxury-charcoal/80 mb-6 md:mb-8 max-w-2xl mx-auto">
-            Browse our collection of luxury vehicles and find your perfect ride today.
+            Experience premium chauffeur service with Acme Concierge. Professional, punctual, and discreet.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
             <Link 
-              href="/listings" 
+              href="/" 
               className="btn-primary inline-flex items-center justify-center gap-2 px-6 py-3 text-sm sm:text-base"
             >
-              Browse Cars
+              Book Transfer
             </Link>
-            <Link 
-              href="/list-your-car" 
+            <a 
+              href="tel:+27123456789" 
               className="btn-gold inline-flex items-center justify-center gap-2 px-6 py-3 text-sm sm:text-base"
             >
-              List Your Car
-            </Link>
+              <Phone className="w-5 h-5" />
+              Call Us
+            </a>
           </div>
         </div>
       </section>

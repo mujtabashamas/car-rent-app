@@ -41,18 +41,18 @@ export default function Footer() {
             <h4 className="text-lg font-semibold mb-6">Quick Links</h4>
             <ul className="space-y-3">
               <li>
-                <Link href="/" className="text-gray-400 hover:text-luxury-gold transition-colors">
-                  Book Transfer
+                <Link href="/listings" className="text-gray-400 hover:text-luxury-gold transition-colors">
+                  Browse Cars
                 </Link>
               </li>
               <li>
                 <Link href="/how-it-works" className="text-gray-400 hover:text-luxury-gold transition-colors">
-                  Our Services
+                  How It Works
                 </Link>
               </li>
               <li>
-                <Link href="/fleet" className="text-gray-400 hover:text-luxury-gold transition-colors">
-                  Our Fleet
+                <Link href="/list-your-car" className="text-gray-400 hover:text-luxury-gold transition-colors">
+                  List Your Car
                 </Link>
               </li>
             </ul>
@@ -65,19 +65,19 @@ export default function Footer() {
               <li className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-luxury-gold flex-shrink-0 mt-0.5" />
                 <span className="text-gray-400">
-                  Test Branch XYZ
+                  Gauteng, South Africa
                 </span>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="w-5 h-5 text-luxury-gold flex-shrink-0" />
-                <a href="tel:+12125551234" className="text-gray-400 hover:text-luxury-gold transition-colors">
-                  +1 (212) 555-1234
+                <a href="tel:+27123456789" className="text-gray-400 hover:text-luxury-gold transition-colors">
+                  +27 12 345 6789
                 </a>
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="w-5 h-5 text-luxury-gold flex-shrink-0" />
-                <a href="mailto:user@example.com" className="text-gray-400 hover:text-luxury-gold transition-colors">
-                  user@example.com
+                <a href="mailto:bookings@example.com" className="text-gray-400 hover:text-luxury-gold transition-colors">
+                  bookings@example.com
                 </a>
               </li>
             </ul>
@@ -98,6 +98,9 @@ export default function Footer() {
               </Link>
               <Link href="#" className="text-gray-400 text-sm hover:text-luxury-gold transition-colors">
                 Privacy
+              </Link>
+              <Link href="#" className="text-gray-400 text-sm hover:text-luxury-gold transition-colors">
+                Cookies
               </Link>
             </div>
           </div>

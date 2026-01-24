@@ -6,12 +6,15 @@ import {
   Clock, 
   CheckCircle, 
   Star,
-  ArrowRight
+  ArrowRight,
+  Eye,
+  X as CloseIcon
 } from 'lucide-react';
 
 export default function AdminDashboard() {
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [selectedBooking, setSelectedBooking] = useState(null);
 
   useEffect(() => {
     fetchAnalytics();
@@ -20,16 +23,35 @@ export default function AdminDashboard() {
   const fetchAnalytics = async () => {
     try {
       const token = localStorage.getItem('adminToken');
-      const res = await fetch('/api/admin/analytics', {
+      
+      // Fetch bookings data
+      const res = await fetch('/api/bookings', {
         headers: token ? { Authorization: `Bearer ${token}` } : {}
       });
       
       if (res.ok) {
         const data = await res.json();
-        setAnalytics(data);
+        const bookings = data.bookings || [];
+        
+        // Calculate analytics from bookings
+        const analytics = {
+          overview: {
+            totalBookings: bookings.length,
+            pendingBookings: bookings.filter(b => b.status === 'pending').length,
+            confirmedBookings: bookings.filter(b => b.status === 'confirmed').length,
+            completedBookings: bookings.filter(b => b.status === 'completed').length,
+            totalRevenue: bookings.reduce((sum, b) => sum + (b.totalPrice || 0), 0),
+            avgBookingValue: bookings.length > 0 
+              ? Math.round(bookings.reduce((sum, b) => sum + (b.totalPrice || 0), 0) / bookings.length)
+              : 0
+          },
+          recentBookings: bookings.slice(0, 10) // Get 10 most recent
+        };
+        
+        setAnalytics(analytics);
       }
     } catch (error) {
-      console.error('Failed to fetch analytics:', error);
+      console.error('Failed to fetch bookings:', error);
     } finally {
       setLoading(false);
     }
@@ -51,37 +73,37 @@ export default function AdminDashboard() {
   }
 
   const overview = analytics?.overview || {};
-  const recentListings = analytics?.recentListings || [];
+  const recentBookings = analytics?.recentBookings || [];
 
   const statCards = [
     {
-      title: 'Total Listings',
-      value: overview.totalListings || 0,
+      title: 'Total Bookings',
+      value: overview.totalBookings || 0,
       icon: Car,
       color: 'bg-luxury-gold',
-      link: '/admin/listings'
+      link: '/admin'
     },
     {
-      title: 'Pending Approval',
-      value: overview.pendingListings || 0,
+      title: 'Pending Bookings',
+      value: overview.pendingBookings || 0,
       icon: Clock,
       color: 'bg-yellow-500',
-      link: '/admin/pending',
+      link: '/admin',
       urgent: true
     },
     {
-      title: 'Active Listings',
-      value: overview.approvedListings || 0,
+      title: 'Confirmed Bookings',
+      value: overview.confirmedBookings || 0,
       icon: CheckCircle,
       color: 'bg-green-500',
-      link: '/admin/listings?status=approved'
+      link: '/admin'
     },
     {
-      title: 'Total Reviews',
-      value: overview.totalReviews || 0,
+      title: 'Completed Bookings',
+      value: overview.completedBookings || 0,
       icon: Star,
       color: 'bg-luxury-gold',
-      link: '/admin/reviews'
+      link: '/admin'
     }
   ];
 
@@ -121,8 +143,8 @@ export default function AdminDashboard() {
               <Car className="w-6 h-6 text-luxury-gold" />
             </div>
             <div>
-              <p className="text-gray-600 text-sm">Avg. Price/Day</p>
-              <p className="text-2xl font-bold text-luxury-charcoal">${overview.avgPrice || 0}</p>
+              <p className="text-gray-600 text-sm">Avg. Booking Value</p>
+              <p className="text-2xl font-bold text-luxury-charcoal">R{overview.avgBookingValue || 0}</p>
             </div>
           </div>
         </div>
@@ -130,11 +152,11 @@ export default function AdminDashboard() {
         <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-200">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
-              <Star className="w-6 h-6 text-green-600" />
+              <CheckCircle className="w-6 h-6 text-green-600" />
             </div>
             <div>
-              <p className="text-gray-600 text-sm">Avg. Rating</p>
-              <p className="text-2xl font-bold text-luxury-charcoal">{overview.avgRating || 0}/5</p>
+              <p className="text-gray-600 text-sm">Total Revenue</p>
+              <p className="text-2xl font-bold text-luxury-charcoal">R{overview.totalRevenue?.toLocaleString() || 0}</p>
             </div>
           </div>
         </div>
@@ -142,11 +164,11 @@ export default function AdminDashboard() {
         <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-200">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-luxury-gold/10 rounded-xl flex items-center justify-center">
-              <CheckCircle className="w-6 h-6 text-luxury-gold" />
+              <Star className="w-6 h-6 text-luxury-gold" />
             </div>
             <div>
-              <p className="text-gray-600 text-sm">Featured Listings</p>
-              <p className="text-2xl font-bold text-luxury-charcoal">{overview.featuredListings || 0}</p>
+              <p className="text-gray-600 text-sm">Pending Bookings</p>
+              <p className="text-2xl font-bold text-luxury-charcoal">{overview.pendingBookings || 0}</p>
             </div>
           </div>
         </div>
@@ -155,8 +177,8 @@ export default function AdminDashboard() {
       {/* Recent Listings */}
       <div className="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-200">
         <div className="p-6 border-b border-gray-200 flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-luxury-charcoal">Recent Submissions</h3>
-          <Link href="/admin/listings" className="text-sm text-luxury-gold hover:text-luxury-charcoal flex items-center gap-1">
+          <h3 className="text-lg font-semibold text-luxury-charcoal">Recent Bookings</h3>
+          <Link href="/admin" className="text-sm text-luxury-gold hover:text-luxury-charcoal flex items-center gap-1">
             View All
             <ArrowRight className="w-4 h-4" />
           </Link>
@@ -166,10 +188,13 @@ export default function AdminDashboard() {
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                  Vehicle
+                  Customer
                 </th>
                 <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                  Owner
+                  Service
+                </th>
+                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  Pickup
                 </th>
                 <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                   Price
@@ -180,42 +205,59 @@ export default function AdminDashboard() {
                 <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                   Date
                 </th>
+                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
-              {recentListings.length > 0 ? (
-                recentListings.map((listing) => (
-                  <tr key={listing._id} className="hover:bg-gray-50">
+              {recentBookings.length > 0 ? (
+                recentBookings.map((booking) => (
+                  <tr key={booking._id} className="hover:bg-gray-50">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span className="font-medium text-gray-900">
-                        {listing.make} {listing.model}
+                        {booking.customerName}
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-gray-600">
-                      {listing.owner?.name || 'Unknown'}
+                      {booking.serviceType === 'transfer' ? 'Airport Transfer' : 
+                       booking.serviceType === 'chauffeur_day' ? 'Chauffeur by Day' : 'Self-Drive'}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-gray-600">
+                      {booking.pickupLocation}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-gray-900 font-medium">
-                      ${listing.pricePerDay}/day
+                      R{booking.totalPrice?.toLocaleString()}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                        listing.status === 'approved' ? 'bg-green-100 text-green-800' :
-                        listing.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                        listing.status === 'rejected' ? 'bg-red-100 text-red-800' :
+                        booking.status === 'confirmed' ? 'bg-green-100 text-green-800' :
+                        booking.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                        booking.status === 'completed' ? 'bg-blue-100 text-blue-800' :
+                        booking.status === 'cancelled' ? 'bg-red-100 text-red-800' :
                         'bg-gray-100 text-gray-800'
                       }`}>
-                        {listing.status}
+                        {booking.status}
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-gray-600 text-sm">
-                      {new Date(listing.createdAt).toLocaleDateString()}
+                      {new Date(booking.createdAt).toLocaleDateString()}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <button
+                        onClick={() => setSelectedBooking(booking)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 bg-luxury-gold text-luxury-charcoal rounded-lg hover:bg-luxury-gold/90 transition-colors text-sm font-medium"
+                      >
+                        <Eye className="w-4 h-4" />
+                        View Details
+                      </button>
                     </td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center text-gray-500">
-                    No recent listings
+                  <td colSpan={7} className="px-6 py-12 text-center text-gray-500">
+                    No recent bookings
                   </td>
                 </tr>
               )}
@@ -223,6 +265,161 @@ export default function AdminDashboard() {
           </table>
         </div>
       </div>
+
+      {/* Booking Details Modal */}
+      {selectedBooking && (
+        <div className="fixed inset-0 z-50 overflow-y-auto">
+          <div className="flex items-center justify-center min-h-screen px-4">
+            <div className="fixed inset-0 bg-black/50" onClick={() => setSelectedBooking(null)} />
+            
+            <div className="relative bg-white rounded-2xl shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+              {/* Header */}
+              <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+                <h2 className="text-xl font-bold text-luxury-charcoal">Booking Details</h2>
+                <button
+                  onClick={() => setSelectedBooking(null)}
+                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                >
+                  <CloseIcon className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Content */}
+              <div className="p-6 space-y-6">
+                {/* Customer Info */}
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Customer Information</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-sm text-gray-600">Name</p>
+                      <p className="font-medium">{selectedBooking.customerName}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">Email</p>
+                      <p className="font-medium">{selectedBooking.customerEmail}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">Phone</p>
+                      <p className="font-medium">{selectedBooking.customerPhone}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">Passengers</p>
+                      <p className="font-medium">{selectedBooking.passengers || 'N/A'}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Service Details */}
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Service Details</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-sm text-gray-600">Service Type</p>
+                      <p className="font-medium">
+                        {selectedBooking.serviceType === 'transfer' ? 'Airport Transfer' : 
+                         selectedBooking.serviceType === 'chauffeur_day' ? 'Chauffeur by Day' : 'Self-Drive'}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">Vehicle</p>
+                      <p className="font-medium">{selectedBooking.vehicleType || 'Executive Sedan'}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">Pickup Location</p>
+                      <p className="font-medium">{selectedBooking.pickupLocation}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">Dropoff Location</p>
+                      <p className="font-medium">{selectedBooking.dropoffLocation || 'N/A'}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">Date</p>
+                      <p className="font-medium">{new Date(selectedBooking.pickupDate).toLocaleDateString()}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">Time</p>
+                      <p className="font-medium">{selectedBooking.pickupTime}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Pricing */}
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Pricing</h3>
+                  <div className="bg-gray-50 rounded-xl p-4 space-y-2">
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Base Price</span>
+                      <span className="font-medium">R{selectedBooking.basePrice?.toLocaleString()}</span>
+                    </div>
+                    {selectedBooking.extraMileageCharge > 0 && (
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">Extra Mileage</span>
+                        <span className="font-medium">R{selectedBooking.extraMileageCharge?.toLocaleString()}</span>
+                      </div>
+                    )}
+                    {selectedBooking.securityDeposit > 0 && (
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">Security Deposit</span>
+                        <span className="font-medium">R{selectedBooking.securityDeposit?.toLocaleString()}</span>
+                      </div>
+                    )}
+                    <div className="border-t border-gray-200 pt-2 flex justify-between">
+                      <span className="font-semibold text-luxury-charcoal">Total</span>
+                      <span className="font-bold text-luxury-gold text-lg">R{selectedBooking.totalPrice?.toLocaleString()}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Payment Info */}
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Payment Information</h3>
+                  <div className="bg-luxury-gold/10 rounded-xl p-4 space-y-2">
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Payment Method</span>
+                      <span className="font-medium">{selectedBooking.paymentMethod || 'EFT'}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Payment Status</span>
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        selectedBooking.paymentStatus === 'paid' ? 'bg-green-100 text-green-800' :
+                        selectedBooking.paymentStatus === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                        'bg-gray-100 text-gray-800'
+                      }`}>
+                        {selectedBooking.paymentStatus || 'pending'}
+                      </span>
+                    </div>
+                    {selectedBooking.paymentReference && (
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">Payment Reference</span>
+                        <span className="font-mono font-medium">{selectedBooking.paymentReference}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Booking Status */}
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Booking Status</h3>
+                  <div className="flex items-center gap-3">
+                    <span className={`inline-flex items-center px-4 py-2 rounded-full text-sm font-medium ${
+                      selectedBooking.status === 'confirmed' ? 'bg-green-100 text-green-800' :
+                      selectedBooking.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                      selectedBooking.status === 'completed' ? 'bg-blue-100 text-blue-800' :
+                      selectedBooking.status === 'cancelled' ? 'bg-red-100 text-red-800' :
+                      'bg-gray-100 text-gray-800'
+                    }`}>
+                      {selectedBooking.status}
+                    </span>
+                    <span className="text-sm text-gray-600">
+                      Created: {new Date(selectedBooking.createdAt).toLocaleString()}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </AdminLayout>
   );
 }
